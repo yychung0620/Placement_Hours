@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placement Hours Calculator</title>
+
+<style>
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f4f6f9;
+    padding:30px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h2{
+    text-align:center;
+    color:#0b5394;
+}
+
+label{
+    font-weight:bold;
+}
+
+input{
+    padding:8px;
+    margin:5px;
+}
+
+button{
+    padding:10px 20px;
+    background:#0b5394;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#073763;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+}
+
+th{
+    background:#0b5394;
+    color:white;
+}
+
+.total{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+    color:green;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Placement Hours Calculator</h2>
+
+<label>Date:</label>
+<input type="date" id="date">
+
+<label>Start Time:</label>
+<input type="time" id="start">
+
+<label>End Time:</label>
+<input type="time" id="end">
+
+<label>Lunch Break (mins):</label>
+<input type="number" id="break" value="0" min="0">
+
+<button onclick="addEntry()">Add Entry</button>
+
+<table id="table">
+
+<thead>
+<tr>
+<th>Date</th>
+<th>Start</th>
+<th>End</th>
+<th>Lunch (mins)</th>
+<th>Worked Hours</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody>
+
+</tbody>
+
+</table>
+
+<div class="total">
+Total Hours :
+<span id="grandTotal">0 hrs 0 mins</span>
+</div>
+
+</div>
+
+<script>
+
+let totalMinutes=0;
+
+function addEntry(){
+
+let date=document.getElementById("date").value;
+let start=document.getElementById("start").value;
+let end=document.getElementById("end").value;
+let lunch=parseInt(document.getElementById("break").value)||0;
+
+if(date==""||start==""||end==""){
+    alert("Please complete all fields.");
+    return;
+}
+
+let startTime=start.split(":");
+let endTime=end.split(":");
+
+let startMinutes=parseInt(startTime[0])*60+parseInt(startTime[1]);
+let endMinutes=parseInt(endTime[0])*60+parseInt(endTime[1]);
+
+if(endMinutes<startMinutes){
+    endMinutes+=24*60;
+}
+
+let worked=endMinutes-startMinutes-lunch;
+
+if(worked<0){
+    alert("Lunch break cannot exceed working time.");
+    return;
+}
+
+totalMinutes+=worked;
+
+let hrs=Math.floor(worked/60);
+let mins=worked%60;
+
+let row=document.createElement("tr");
+
+row.innerHTML=`
+<td>${formatDate(date)}</td>
+<td>${start}</td>
+<td>${end}</td>
+<td>${lunch}</td>
+<td>${hrs} hrs ${mins} mins</td>
+<td><button onclick="deleteRow(this,${worked})">Delete</button></td>
+`;
+
+document.querySelector("#table tbody").appendChild(row);
+
+updateGrandTotal();
+
+document.getElementById("date").value="";
+document.getElementById("start").value="";
+document.getElementById("end").value="";
+document.getElementById("break").value=0;
+
+}
+
+function deleteRow(btn,minutes){
+
+btn.parentNode.parentNode.remove();
+
+totalMinutes-=minutes;
+
+updateGrandTotal();
+
+}
+
+function updateGrandTotal(){
+
+let hrs=Math.floor(totalMinutes/60);
+
+let mins=totalMinutes%60;
+
+document.getElementById("grandTotal").innerHTML=
+hrs+" hrs "+mins+" mins";
+
+}
+
+function formatDate(date){
+
+let d=new Date(date);
+
+let day=String(d.getDate()).padStart(2,'0');
+let month=String(d.getMonth()+1).padStart(2,'0');
+let year=d.getFullYear();
+
+return day+"/"+month+"/"+year;
+
+}
+
+</script>
+
+</body>
+</html>
